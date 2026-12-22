@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Precificador para Impressão 3D e Personalizados</title><meta name="description" content="Calcule o preço considerando material, tempo de máquina, energia, falhas e acabamento."><style>
+:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:880px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:65ch}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}label{display:block;font-weight:650;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:12px 20px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit}
+button.secondary{background:#eef2ff;color:#3730a3}button:hover,.btn:hover{filter:brightness(1.08)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}.right{text-align:right}
+footer{color:#dbeafe;text-align:center;font-size:.9rem}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}button,.btn{width:100%;text-align:center}}
+</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo">
+<header><p><a href="../" style="color:#bfdbfe">← Todos os projetos</a></p><h1>Precificador para Impressão 3D e Personalizados</h1><p>Calcule o preço considerando material, tempo de máquina, energia, falhas e acabamento.</p></header>
+<section class="card"><div class="grid">
+<div><label for="grams">Material usado (gramas)</label><input id="grams" type="number" min="0" step="1" value="80"></div>
+<div><label for="kg">Preço do material por kg (R$)</label><input id="kg" type="number" min="0" step="1" value="110"></div>
+<div><label for="hours">Tempo de impressão (horas)</label><input id="hours" type="number" min="0" step="0.25" value="4"></div>
+<div><label for="watts">Consumo da máquina (W)</label><input id="watts" type="number" min="0" step="10" value="120"></div>
+<div><label for="kwh">Energia (R$/kWh)</label><input id="kwh" type="number" min="0" step="0.01" value="0.95"></div>
+<div><label for="machine">Desgaste/manutenção por hora (R$)</label><input id="machine" type="number" min="0" step="0.5" value="2"></div>
+<div><label for="fail">Falhas e perdas (%)</label><input id="fail" type="number" min="0" max="90" step="1" value="10"></div>
+<div><label for="finish">Acabamento e embalagem (R$)</label><input id="finish" type="number" min="0" step="0.5" value="6"></div>
+<div><label for="margin">Margem de lucro (%)</label><input id="margin" type="number" min="0" max="90" step="1" value="40"></div></div>
+<div class="actions"><button id="calc" type="button">Calcular preço</button></div><div id="result" class="result" aria-live="polite"></div></section>
+<footer>Feito para rodar 100% no navegador. Nenhum dado é enviado ou coletado.</footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return Number.isFinite(v)?v:NaN};
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado!';setTimeout(()=>btn.textContent=o,1600)}}catch(e){prompt('Copie o texto:',t)}}
+function showError(msg){const r=$('result');r.innerHTML='<p class="error" role="alert">'+msg+'</p>'}
+
+
+$('calc').addEventListener('click',()=>{
+ const v=['grams','kg','hours','watts','kwh','machine','fail','finish','margin'].map(num);
+ if(v.some(x=>!Number.isFinite(x)||x<0)||v[0]===0||v[2]===0||v[8]>=100)return showError('Confira os valores: material e tempo precisam ser maiores que zero.');
+ const [g,kg,h,w,kwh,machine,fail,finish,margin]=v;
+ const material=g/1000*kg, energy=w/1000*h*kwh, wear=h*machine;
+ const subtotal=(material+energy+wear)*(1+fail/100)+finish;
+ const price=subtotal/(1-margin/100);
+ $('result').innerHTML='<p>Preço sugerido de venda</p><p class="big">'+money(price)+'</p><table><tr><td>Material</td><td class="right">'+money(material)+'</td></tr><tr><td>Energia</td><td class="right">'+money(energy)+'</td></tr><tr><td>Desgaste da máquina</td><td class="right">'+money(wear)+'</td></tr><tr><td>Custo total com falhas e acabamento</td><td class="right">'+money(subtotal)+'</td></tr></table><p class="hint">Taxas de marketplace e frete entram por cima deste preço.</p>';
+});
+
+</script></body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de Link de WhatsApp e QR Code</title><meta name="description" content="Crie um link wa.me com mensagem pronta e QR Code para balcão, Instagram, panfleto ou cartão."><style>
+:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:880px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:65ch}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}label{display:block;font-weight:650;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:12px 20px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit}
+button.secondary{background:#eef2ff;color:#3730a3}button:hover,.btn:hover{filter:brightness(1.08)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}.right{text-align:right}
+footer{color:#dbeafe;text-align:center;font-size:.9rem}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}button,.btn{width:100%;text-align:center}}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo">
+<header><p><a href="../" style="color:#bfdbfe">← Todos os projetos</a></p><h1>Gerador de Link de WhatsApp e QR Code</h1><p>Crie um link wa.me com mensagem pronta e QR Code para balcão, Instagram, panfleto ou cartão.</p></header>
+<section class="card"><div class="grid">
+<div><label for="phone">WhatsApp com DDD</label><input id="phone" inputmode="tel" placeholder="Ex.: 19 99999-9999" autocomplete="tel"></div>
+<div><label for="template">Modelo de mensagem</label><select id="template"><option value="">Escrever a minha</option><option>Olá! Vi seu Instagram e quero saber mais sobre os produtos.</option><option>Olá! Quero fazer um pedido, por favor.</option><option>Olá! Quero agendar um horário. Quais estão livres?</option><option>Olá! Pode me passar um orçamento?</option></select></div></div>
+<div style="margin-top:14px"><label for="message">Mensagem que já vem preenchida</label><textarea id="message" placeholder="Olá! Quero mais informações."></textarea></div>
+<div class="actions"><button id="gen" type="button">Gerar link e QR Code</button></div>
+<div id="result" class="result" aria-live="polite"></div><div id="qr" style="margin-top:16px" aria-label="QR Code gerado"></div></section>
+<footer>Feito para rodar 100% no navegador. Nenhum dado é enviado ou coletado.</footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return Number.isFinite(v)?v:NaN};
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado!';setTimeout(()=>btn.textContent=o,1600)}}catch(e){prompt('Copie o texto:',t)}}
+function showError(msg){const r=$('result');r.innerHTML='<p class="error" role="alert">'+msg+'</p>'}
+
+
+$('template').addEventListener('change',e=>{if(e.target.value)$('message').value=e.target.value});
+$('gen').addEventListener('click',()=>{
+ let phone=$('phone').value.replace(/\D/g,'');
+ if(phone.length===10||phone.length===11)phone='55'+phone;
+ if(!/^55\d{10,11}$/.test(phone))return showError('Confira o número: informe DDD + número, por exemplo 19 99999-9999.');
+ const msg=$('message').value.trim();
+ const link='https://wa.me/'+phone+(msg?'?text='+encodeURIComponent(msg):'');
+ $('result').innerHTML='<p><strong>Seu link:</strong></p><p style="word-break:break-all"><a href="'+link+'" target="_blank" rel="noopener">'+link+'</a></p><div class="actions"><button type="button" id="copy">Copiar link</button><a class="btn" href="'+link+'" target="_blank" rel="noopener">Testar no WhatsApp</a></div>';
+ $('copy').addEventListener('click',e=>copyText(link,e.target));
+ const qr=$('qr');qr.innerHTML='';
+ if(window.QRCode){new QRCode(qr,{text:link,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});qr.insertAdjacentHTML('beforeend','<p class="hint">Aponte a câmera para testar. Para imprimir, tire um print ou clique com o botão direito na imagem.</p>')}
+ else qr.innerHTML='<p class="hint">Não foi possível carregar o gerador de QR Code agora, mas o link acima funciona normalmente.</p>';
+});
+
+</script></body></html>

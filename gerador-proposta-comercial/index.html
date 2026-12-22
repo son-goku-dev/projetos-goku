@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de Proposta Comercial</title><meta name="description" content="Monte uma proposta limpa e imprima ou salve em PDF pelo navegador."><style>
+:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:880px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:65ch}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}label{display:block;font-weight:650;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:12px 20px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit}
+button.secondary{background:#eef2ff;color:#3730a3}button:hover,.btn:hover{filter:brightness(1.08)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}.right{text-align:right}
+footer{color:#dbeafe;text-align:center;font-size:.9rem}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}button,.btn{width:100%;text-align:center}}
+</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo">
+<header><p><a href="../" style="color:#bfdbfe">← Todos os projetos</a></p><h1>Gerador de Proposta Comercial</h1><p>Monte uma proposta limpa e imprima ou salve em PDF pelo navegador.</p></header>
+<section class="card"><div class="grid">
+<div><label for="from">Seu nome ou empresa</label><input id="from" placeholder="Ex.: Studio Exemplo"></div>
+<div><label for="client">Cliente</label><input id="client" placeholder="Ex.: Loja da Ana"></div>
+<div><label for="validity">Validade (dias)</label><input id="validity" type="number" min="1" value="7"></div>
+<div><label for="deadline">Prazo de entrega</label><input id="deadline" placeholder="Ex.: 10 dias úteis"></div></div>
+<div style="margin-top:14px"><label for="items">Itens — um por linha: quantidade; descrição; valor unitário</label>
+<textarea id="items">1; Página de vendas completa; 1200
+1; Configuração de WhatsApp e QR Code; 150</textarea></div>
+<div style="margin-top:14px"><label for="notes">Condições</label><textarea id="notes">50% de entrada e 50% na entrega. Revisões inclusas: 2 rodadas.</textarea></div>
+<div class="actions"><button id="gen" type="button">Montar proposta</button><button id="print" type="button" class="secondary">Imprimir / salvar PDF</button></div>
+<div id="result" class="result" aria-live="polite"></div></section>
+<style>@media print{body{background:#fff}header,footer,.actions{display:none}.card{box-shadow:none}.result{border:0;background:#fff}}</style>
+<footer>Feito para rodar 100% no navegador. Nenhum dado é enviado ou coletado.</footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return Number.isFinite(v)?v:NaN};
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado!';setTimeout(()=>btn.textContent=o,1600)}}catch(e){prompt('Copie o texto:',t)}}
+function showError(msg){const r=$('result');r.innerHTML='<p class="error" role="alert">'+msg+'</p>'}
+
+
+$('gen').addEventListener('click',()=>{
+ const lines=$('items').value.split('\n').map(s=>s.trim()).filter(Boolean);
+ let rows='',total=0;
+ for(const line of lines){
+  const parts=line.split(';').map(s=>s.trim());
+  const qty=parseFloat((parts[0]||'').replace(',','.')), price=parseFloat((parts[2]||'').replace(',','.'));
+  if(parts.length<3||!Number.isFinite(qty)||!Number.isFinite(price)||qty<=0||price<0)return showError('Confira os itens: use o formato quantidade; descrição; valor. Linha com problema: '+line);
+  total+=qty*price;
+  rows+='<tr><td>'+qty+'</td><td>'+parts[1].replace(/</g,'&lt;')+'</td><td class="right">'+money(price)+'</td><td class="right">'+money(qty*price)+'</td></tr>';
+ }
+ if(!rows)return showError('Adicione pelo menos um item à proposta.');
+ const esc=s=>s.replace(/</g,'&lt;');
+ $('result').innerHTML='<h2>Proposta comercial</h2><p><strong>De:</strong> '+esc($('from').value||'—')+'<br><strong>Para:</strong> '+esc($('client').value||'—')+'</p><table><thead><tr><th>Qtd.</th><th>Descrição</th><th class="right">Unitário</th><th class="right">Total</th></tr></thead><tbody>'+rows+'</tbody></table><p class="big">'+money(total)+'</p><p>Prazo: '+esc($('deadline').value||'a combinar')+' · Validade: '+esc($('validity').value||'7')+' dias</p><p>'+esc($('notes').value).replace(/\n/g,'<br>')+'</p>';
+});
+$('print').addEventListener('click',()=>{if(!$('result').innerHTML)$('gen').click();window.print()});
+
+</script></body></html>

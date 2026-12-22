@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de Orçamento para Freelancer</title><meta name="description" content="Descubra quanto cobrar sem esquecer custos, imposto, revisões e urgência."><style>
+:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:880px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:65ch}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}label{display:block;font-weight:650;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:12px 20px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit}
+button.secondary{background:#eef2ff;color:#3730a3}button:hover,.btn:hover{filter:brightness(1.08)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}.right{text-align:right}
+footer{color:#dbeafe;text-align:center;font-size:.9rem}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}button,.btn{width:100%;text-align:center}}
+</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo">
+<header><p><a href="../" style="color:#bfdbfe">← Todos os projetos</a></p><h1>Calculadora de Orçamento para Freelancer</h1><p>Descubra quanto cobrar sem esquecer custos, imposto, revisões e urgência.</p></header>
+<section class="card"><div class="grid">
+<div><label for="hours">Horas estimadas do projeto</label><input id="hours" type="number" min="0" step="0.5" value="20"></div>
+<div><label for="rate">Sua hora técnica (R$)</label><input id="rate" type="number" min="0" step="1" value="90"></div>
+<div><label for="costs">Custos extras (R$)</label><input id="costs" type="number" min="0" step="1" value="100"></div>
+<div><label for="tax">Imposto e taxas (%)</label><input id="tax" type="number" min="0" max="90" step="0.5" value="6"></div>
+<div><label for="revisions">Rodadas de revisão inclusas</label><input id="revisions" type="number" min="0" step="1" value="2"></div>
+<div><label for="urgency">Urgência</label><select id="urgency"><option value="0">Prazo normal</option><option value="15">Apertado (+15%)</option><option value="30">Urgente (+30%)</option></select></div></div>
+<div class="actions"><button id="calc" type="button">Calcular orçamento</button></div><div id="result" class="result" aria-live="polite"></div></section>
+<footer>Feito para rodar 100% no navegador. Nenhum dado é enviado ou coletado.</footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return Number.isFinite(v)?v:NaN};
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado!';setTimeout(()=>btn.textContent=o,1600)}}catch(e){prompt('Copie o texto:',t)}}
+function showError(msg){const r=$('result');r.innerHTML='<p class="error" role="alert">'+msg+'</p>'}
+
+
+//PURE_START
+function calcFreelancer(hours,rate,costs,taxPct,revisions,urgencyPct){
+ const revisionHours=revisions*hours*0.08;
+ const base=(hours+revisionHours)*rate+costs;
+ const withUrgency=base*(1+urgencyPct/100);
+ const total=withUrgency/(1-taxPct/100);
+ return {revisionHours,base,total,effectiveHour:total/Math.max(hours+revisionHours,0.01)};
+}
+//PURE_END
+$('calc').addEventListener('click',()=>{
+ const h=num('hours'),r=num('rate'),c=num('costs'),t=num('tax'),rev=num('revisions'),u=parseFloat($('urgency').value);
+ if([h,r,c,t,rev].some(v=>!Number.isFinite(v)||v<0)||h===0||r===0||t>=100)return showError('Preencha horas e hora técnica maiores que zero e confira os demais valores.');
+ const x=calcFreelancer(h,r,c,t,rev,u);
+ const text='Orçamento sugerido: '+money(x.total)+' (hora efetiva de '+money(x.effectiveHour)+')';
+ $('result').innerHTML='<p>Preço sugerido para enviar ao cliente</p><p class="big">'+money(x.total)+'</p><p>Base de trabalho: '+money(x.base)+' · tempo de revisões estimado: '+x.revisionHours.toFixed(1).replace('.',',')+'h · hora efetiva: '+money(x.effectiveHour)+'</p><p class="hint">Dica: apresente escopo, prazo e número de revisões junto com o preço. Revisão extra pode ser cobrada por hora.</p><div class="actions"><button type="button" id="copy">Copiar resumo</button></div>';
+ $('copy').addEventListener('click',e=>copyText(text,e.target));
+});
+
+</script></body></html>
