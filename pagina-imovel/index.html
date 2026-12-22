@@ -1,0 +1,52 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página de Imóvel com Simulador — Projetos do Goku</title><meta name="description" content="Demonstração de página de captação para corretor, com ficha do imóvel e simulador de financiamento."><style>:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:68ch}header a{color:#fde68a}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}h2{margin-top:0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;font-weight:650;margin-bottom:6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit;text-align:center}
+button.secondary{background:#eef2ff;color:#3730a3}button.green{background:var(--accent2)}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5;cursor:not-allowed}button:hover,.btn:hover{filter:brightness(1.08)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}.price{font-size:1.25rem;font-weight:850;color:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.right{text-align:right}.scroll{overflow-x:auto}
+.badge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}.thumb{height:120px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:850;margin-bottom:12px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 12px}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}.actions button,.actions .btn{flex:1}}
+@media print{body{background:#fff}header,.no-print{display:none!important}main{padding:0}.card{box-shadow:none;border:1px solid #ccc}}</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo"><header><p><a href="../">← Todos os projetos</a></p><h1>Página de Imóvel com Simulador</h1><p>Demonstração de página de captação para corretor, com ficha do imóvel e simulador de financiamento.</p></header>
+
+<section class="card"><div class="thumb" style="background:linear-gradient(135deg,#2563eb,#0f766e);height:190px" aria-hidden="true">🏠</div>
+<h2>Casa 3 quartos — Jardim Exemplo (demonstração)</h2><p class="price">R$ 450.000</p>
+<div class="scroll"><table><tr><th>Quartos</th><td>3 (1 suíte)</td><th>Banheiros</th><td>2</td></tr>
+<tr><th>Área construída</th><td>140 m²</td><th>Terreno</th><td>250 m²</td></tr>
+<tr><th>Garagem</th><td>2 vagas</td><th>IPTU</th><td>R$ 180/mês</td></tr></table></div>
+<p>Quintal amplo, cozinha planejada, rua tranquila perto de escola e mercado. Edite os dados e o número <code>WHATSAPP</code> no código.</p></section>
+<section class="card"><h2>Simule o financiamento</h2><div class="grid2">
+<div><label for="valor">Valor do imóvel (R$)</label><input id="valor" type="number" min="0" step="1000" value="450000"></div>
+<div><label for="entrada">Entrada (R$)</label><input id="entrada" type="number" min="0" step="1000" value="90000"></div>
+<div><label for="anos">Prazo (anos)</label><input id="anos" type="number" min="1" max="35" value="30"></div>
+<div><label for="juros">Juros ao ano (%)</label><input id="juros" type="number" min="0" step="0.1" value="10.5"></div></div>
+<p class="hint">Simulação simples pela tabela Price, sem seguros e taxas. Confira as condições reais com o banco.</p>
+<p class="error" id="erro" role="alert"></p><div class="actions"><button id="simular">Simular parcela</button></div>
+<div class="result" id="resultado" aria-live="polite"></div></section>
+<section class="card"><h2>Quero visitar</h2><div class="grid2"><div><label for="nome">Seu nome</label><input id="nome" autocomplete="name"></div>
+<div><label for="quando">Melhor dia/horário</label><input id="quando" placeholder="Ex.: sábado de manhã"></div></div>
+<div class="actions"><button class="green" id="visitar">Falar com o corretor no WhatsApp</button></div></section>
+
+</main><script>
+const $=id=>document.getElementById(id);
+const BRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copiar(texto,el){try{await navigator.clipboard.writeText(texto);if(el)el.textContent='Copiado!';}catch(e){if(el)el.textContent='Selecione e copie manualmente.';}}
+
+const WHATSAPP='5511999999999'; // PLACEHOLDER
+function parcela(P,jurosAno,anos){const i=Math.pow(1+jurosAno/100,1/12)-1,n=Math.round(anos*12);if(P<=0||n<=0)return 0;if(i===0)return P/n;return P*i/(1-Math.pow(1+i,-n))}
+$('simular').onclick=()=>{const v=+$('valor').value,e=+$('entrada').value,a=+$('anos').value,j=+$('juros').value;
+ if(!(v>0)||e<0||e>=v||!(a>0)||j<0){$('erro').textContent='Confira os valores: a entrada precisa ser menor que o valor do imóvel.';$('resultado').innerHTML='';return}
+ $('erro').textContent='';const fin=v-e,p=parcela(fin,j,a);
+ $('resultado').innerHTML=`<p>Valor financiado: <strong>${BRL(fin)}</strong></p><p>Parcela estimada: <span class="big">${BRL(p)}/mês</span></p><p class="hint">Prazo de ${Math.round(a*12)} meses a ${j}% ao ano (tabela Price, sem seguros/taxas).</p>`};
+$('visitar').onclick=()=>{const msg=`Olá! Tenho interesse na casa do Jardim Exemplo (R$ 450.000) e quero agendar uma visita.${$('quando').value.trim()?' Melhor horário: '+$('quando').value.trim()+'.':''}${$('nome').value.trim()?' Nome: '+$('nome').value.trim()+'.':''}`;
+ window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,'_blank')};
+
+</script></body></html>

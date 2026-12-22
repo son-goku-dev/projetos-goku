@@ -1,0 +1,60 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de Carrossel para Instagram — Projetos do Goku</title><meta name="description" content="Editor simples de slides com prévia quadrada e download de cada slide como imagem."><style>:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:68ch}header a{color:#fde68a}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}h2{margin-top:0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;font-weight:650;margin-bottom:6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit;text-align:center}
+button.secondary{background:#eef2ff;color:#3730a3}button.green{background:var(--accent2)}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5;cursor:not-allowed}button:hover,.btn:hover{filter:brightness(1.08)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}.price{font-size:1.25rem;font-weight:850;color:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.right{text-align:right}.scroll{overflow-x:auto}
+.badge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}.thumb{height:120px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:850;margin-bottom:12px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 12px}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}.actions button,.actions .btn{flex:1}}
+@media print{body{background:#fff}header,.no-print{display:none!important}main{padding:0}.card{box-shadow:none;border:1px solid #ccc}}</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo"><header><p><a href="../">← Todos os projetos</a></p><h1>Gerador de Carrossel para Instagram</h1><p>Editor simples de slides com prévia quadrada e download de cada slide como imagem.</p></header>
+
+<section class="card"><h2>Slides</h2><div class="actions" id="abas" role="group" aria-label="Escolher slide"></div>
+<div class="grid2" style="margin-top:14px"><div><label for="titulo">Título</label><input id="titulo"></div>
+<div><label for="cor">Cor de fundo</label><input id="cor" type="color" value="#6d28d9"></div>
+<div><label for="texto">Texto</label><textarea id="texto"></textarea></div>
+<div><label for="rodape">Rodapé / @ do perfil</label><input id="rodape" value="@sualoja"></div></div>
+<div class="actions"><button class="secondary" id="add">Adicionar slide</button><button class="danger" id="remover">Remover slide</button>
+<button id="baixar">Baixar slide atual (PNG)</button><button class="green" id="baixarTodos">Baixar todos</button></div>
+<p class="hint">Imagem gerada em 1080×1080 no seu navegador.</p></section>
+<section class="card"><h2>Prévia</h2><div id="previa" style="aspect-ratio:1;max-width:480px;margin:auto;border-radius:18px;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:8%;text-align:center"></div></section>
+
+</main><script>
+const $=id=>document.getElementById(id);
+const BRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copiar(texto,el){try{await navigator.clipboard.writeText(texto);if(el)el.textContent='Copiado!';}catch(e){if(el)el.textContent='Selecione e copie manualmente.';}}
+
+let slides=[{titulo:'5 erros que afastam clientes',texto:'Arraste para o lado e veja se você comete algum deles.',cor:'#6d28d9'},
+{titulo:'Erro 1: preço escondido',texto:'Quem precisa perguntar o preço, muitas vezes desiste antes.',cor:'#2563eb'},
+{titulo:'Quer ajuda com isso?',texto:'Chama no WhatsApp e peça uma avaliação gratuita.',cor:'#059669'}];
+let atual=0;
+function render(){ $('abas').innerHTML=slides.map((_,i)=>`<button type="button" class="${i===atual?'':'secondary'}" data-i="${i}">Slide ${i+1}</button>`).join('');
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{atual=+b.dataset.i;render()});
+ const s=slides[atual];$('titulo').value=s.titulo;$('texto').value=s.texto;$('cor').value=s.cor;
+ $('previa').style.background=s.cor;
+ $('previa').innerHTML=`<h2 style="font-size:clamp(1.5rem,5vw,2.4rem)">${esc(s.titulo)}</h2><p style="font-size:clamp(1rem,3vw,1.3rem)">${esc(s.texto)}</p><p style="opacity:.85">${esc($('rodape').value)} · ${atual+1}/${slides.length}</p>`;}
+['titulo','texto','cor'].forEach(id=>$(id).oninput=()=>{slides[atual][id==='cor'?'cor':id]=$(id).value;const s=slides[atual];$('previa').style.background=s.cor;
+ $('previa').innerHTML=`<h2 style="font-size:clamp(1.5rem,5vw,2.4rem)">${esc(s.titulo)}</h2><p style="font-size:clamp(1rem,3vw,1.3rem)">${esc(s.texto)}</p><p style="opacity:.85">${esc($('rodape').value)} · ${atual+1}/${slides.length}</p>`});
+$('rodape').oninput=render;
+$('add').onclick=()=>{slides.push({titulo:'Novo slide',texto:'Escreva aqui.',cor:'#db2777'});atual=slides.length-1;render()};
+$('remover').onclick=()=>{if(slides.length<=1)return;slides.splice(atual,1);atual=Math.max(0,atual-1);render()};
+function quebrar(ctx,texto,max){const palavras=texto.split(/\s+/),linhas=[];let linha='';for(const p of palavras){const t=linha?linha+' '+p:p;if(ctx.measureText(t).width>max&&linha){linhas.push(linha);linha=p}else linha=t}if(linha)linhas.push(linha);return linhas}
+function baixar(i){const s=slides[i],cv=document.createElement('canvas');cv.width=cv.height=1080;const x=cv.getContext('2d');
+ x.fillStyle=s.cor;x.fillRect(0,0,1080,1080);x.fillStyle='#fff';x.textAlign='center';
+ x.font='800 76px system-ui,sans-serif';let y=380;quebrar(x,s.titulo,880).forEach(l=>{x.fillText(l,540,y);y+=92});
+ x.font='400 46px system-ui,sans-serif';y+=30;quebrar(x,s.texto,860).forEach(l=>{x.fillText(l,540,y);y+=60});
+ x.font='600 36px system-ui,sans-serif';x.globalAlpha=.85;x.fillText(`${$('rodape').value} · ${i+1}/${slides.length}`,540,990);
+ const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download=`slide-${i+1}.png`;a.click()}
+$('baixar').onclick=()=>baixar(atual);
+$('baixarTodos').onclick=()=>slides.forEach((_,i)=>setTimeout(()=>baixar(i),i*350));
+render();
+
+</script></body></html>

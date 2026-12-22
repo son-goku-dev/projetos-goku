@@ -1,0 +1,62 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roleta de Cupom da Loja — Projetos do Goku</title><meta name="description" content="Roleta promocional demonstrativa que gera cupom e cadastro pelo WhatsApp."><style>:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:68ch}header a{color:#fde68a}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}h2{margin-top:0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;font-weight:650;margin-bottom:6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit;text-align:center}
+button.secondary{background:#eef2ff;color:#3730a3}button.green{background:var(--accent2)}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5;cursor:not-allowed}button:hover,.btn:hover{filter:brightness(1.08)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}.price{font-size:1.25rem;font-weight:850;color:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.right{text-align:right}.scroll{overflow-x:auto}
+.badge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}.thumb{height:120px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:850;margin-bottom:12px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 12px}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}.actions button,.actions .btn{flex:1}}
+@media print{body{background:#fff}header,.no-print{display:none!important}main{padding:0}.card{box-shadow:none;border:1px solid #ccc}}</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo"><header><p><a href="../">← Todos os projetos</a></p><h1>Roleta de Cupom da Loja</h1><p>Roleta promocional demonstrativa que gera cupom e cadastro pelo WhatsApp.</p></header>
+
+<section class="card" style="text-align:center"><h2>Gire e ganhe um cupom</h2>
+<canvas id="roleta" width="340" height="340" role="img" aria-label="Roleta de prêmios" style="max-width:100%;height:auto"></canvas>
+<div class="actions" style="justify-content:center"><button id="girar">Girar a roleta</button></div>
+<div class="result" id="resultado" aria-live="polite"></div></section>
+<section class="card"><h2>Receber o cupom</h2><div class="grid2">
+<div><label for="nome">Seu nome</label><input id="nome" autocomplete="name"></div>
+<div><label for="tel">Seu WhatsApp</label><input id="tel" inputmode="tel" placeholder="(19) 99999-9999"></div></div>
+<p class="error" id="erro" role="alert"></p>
+<div class="actions"><button class="green" id="receber">Receber pelo WhatsApp</button><button class="secondary" id="reset">Reiniciar demonstração</button></div>
+<h3>Regras da promoção (demonstração)</h3><ul>
+<li>Um giro por pessoa durante a campanha.</li><li>Cupom válido por 7 dias, um por compra, não acumulativo.</li>
+<li>Desconto aplicado no caixa mediante apresentação do código.</li><li>Edite <code>PREMIOS</code> e <code>WHATSAPP</code> no código para uma loja real.</li></ul></section>
+
+</main><script>
+const $=id=>document.getElementById(id);
+const BRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copiar(texto,el){try{await navigator.clipboard.writeText(texto);if(el)el.textContent='Copiado!';}catch(e){if(el)el.textContent='Selecione e copie manualmente.';}}
+
+const WHATSAPP='5511999999999'; // PLACEHOLDER
+const PREMIOS=[{texto:'5% OFF',cor:'#7c3aed'},{texto:'10% OFF',cor:'#059669'},{texto:'Frete grátis',cor:'#2563eb'},{texto:'15% OFF',cor:'#db2777'},{texto:'Brinde',cor:'#d97706'},{texto:'20% OFF',cor:'#0891b2'}];
+let angulo=0,girando=false,premio=null,codigo='';
+function desenhar(){const cv=$('roleta'),x=cv.getContext('2d'),n=PREMIOS.length,passo=2*Math.PI/n;
+ x.clearRect(0,0,340,340);
+ PREMIOS.forEach((p,i)=>{x.beginPath();x.moveTo(170,170);x.arc(170,170,160,angulo+i*passo,angulo+(i+1)*passo);x.fillStyle=p.cor;x.fill();
+  x.save();x.translate(170,170);x.rotate(angulo+(i+.5)*passo);x.fillStyle='#fff';x.font='700 17px system-ui';x.textAlign='right';x.fillText(p.texto,145,6);x.restore()});
+ x.beginPath();x.arc(170,170,34,0,2*Math.PI);x.fillStyle='#fff';x.fill();x.fillStyle='#172033';x.font='800 15px system-ui';x.textAlign='center';x.fillText('GIRE',170,176);
+ x.beginPath();x.moveTo(155,2);x.lineTo(185,2);x.lineTo(170,30);x.fillStyle='#f59e0b';x.fill();}
+desenhar();
+$('girar').onclick=()=>{if(girando)return;if(localStorage.getItem('roleta-cupom-jogado')){$('resultado').innerHTML='<p>Você já girou nesta demonstração. Use “Reiniciar demonstração” para testar de novo.</p>';return}
+ girando=true;const voltas=5+Math.random()*3,extra=Math.random()*2*Math.PI,inicio=performance.now(),dur=3800,base=angulo;
+ function passo(t){const p=Math.min(1,(t-inicio)/dur),ease=1-Math.pow(1-p,3);angulo=base+(voltas*2*Math.PI+extra)*ease;desenhar();
+  if(p<1)requestAnimationFrame(passo);else{girando=false;const n=PREMIOS.length,passoAng=2*Math.PI/n;
+   let rel=(-Math.PI/2-angulo)%(2*Math.PI);if(rel<0)rel+=2*Math.PI;const idx=Math.floor(rel/passoAng)%n;premio=PREMIOS[idx];
+   codigo='CUPOM-'+Math.random().toString(36).slice(2,7).toUpperCase();localStorage.setItem('roleta-cupom-jogado',codigo);
+   $('resultado').innerHTML=`<p>Você ganhou: <span class="big">${esc(premio.texto)}</span></p><p>Código: <strong>${codigo}</strong></p>`}}
+ requestAnimationFrame(passo)};
+$('receber').onclick=()=>{if(!premio){$('erro').textContent='Gire a roleta primeiro.';return}
+ if(!$('nome').value.trim()){$('erro').textContent='Informe seu nome.';return}$('erro').textContent='';
+ const msg=`Olá! Sou ${$('nome').value.trim()}, girei a roleta e ganhei ${premio.texto}. Meu código é ${codigo}.`;
+ window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,'_blank')};
+$('reset').onclick=()=>{localStorage.removeItem('roleta-cupom-jogado');premio=null;codigo='';$('resultado').innerHTML='';$('erro').textContent=''};
+
+</script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landing Page para Barbearia — Projetos do Goku</title><meta name="description" content="Demonstração completa com serviços, preços, galeria e agendamento pelo WhatsApp."><style>:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:68ch}header a{color:#fde68a}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}h2{margin-top:0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;font-weight:650;margin-bottom:6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit;text-align:center}
+button.secondary{background:#eef2ff;color:#3730a3}button.green{background:var(--accent2)}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5;cursor:not-allowed}button:hover,.btn:hover{filter:brightness(1.08)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}.price{font-size:1.25rem;font-weight:850;color:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.right{text-align:right}.scroll{overflow-x:auto}
+.badge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}.thumb{height:120px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:850;margin-bottom:12px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 12px}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}.actions button,.actions .btn{flex:1}}
+@media print{body{background:#fff}header,.no-print{display:none!important}main{padding:0}.card{box-shadow:none;border:1px solid #ccc}}</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo"><header><p><a href="../">← Todos os projetos</a></p><h1>Landing Page para Barbearia</h1><p>Demonstração completa com serviços, preços, galeria e agendamento pelo WhatsApp.</p></header>
+
+<section class="card"><h2>Barbearia do Zé — demonstração</h2><p>Corte, barba e cuidado masculino no centro da cidade. Edite nome, serviços e o número <code>WHATSAPP</code> no código para um cliente real.</p>
+<p><span class="badge">★ 4,9</span> <span class="badge">Seg a Sáb, 9h–19h</span> <span class="badge">Rua Exemplo, 123</span></p></section>
+<section class="card"><h2>Serviços e preços</h2><div class="scroll"><table id="servicos"><tr><th>Serviço</th><th>Duração</th><th class="right">Preço</th></tr></table></div></section>
+<section class="card"><h2>Galeria</h2><div class="grid" id="galeria"></div><p class="hint">Blocos em CSS substituem as fotos nesta demonstração; troque por imagens reais do negócio.</p></section>
+<section class="card"><h2>O que dizem os clientes</h2><div class="grid"><article><p>“Melhor degradê da região, sempre no horário.”</p><p class="hint">— Rafael M.</p></article><article><p>“Barba alinhada e preço justo. Virei cliente fixo.”</p><p class="hint">— Diego S.</p></article><article><p>“Agendei pelo WhatsApp e fui atendido na hora.”</p><p class="hint">— Lucas P.</p></article></div></section>
+<section class="card"><h2>Agendar horário</h2><div class="grid2"><div><label for="servico">Serviço</label><select id="servico"></select></div>
+<div><label for="quando">Dia e horário desejados</label><input id="quando" placeholder="Ex.: sábado às 10h"></div>
+<div><label for="nome">Seu nome</label><input id="nome" autocomplete="name"></div></div>
+<p class="error" id="erro" role="alert"></p><div class="actions"><button class="green" id="agendar">Agendar pelo WhatsApp</button></div></section>
+
+</main><script>
+const $=id=>document.getElementById(id);
+const BRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copiar(texto,el){try{await navigator.clipboard.writeText(texto);if(el)el.textContent='Copiado!';}catch(e){if(el)el.textContent='Selecione e copie manualmente.';}}
+
+const WHATSAPP='5511999999999'; // PLACEHOLDER: troque pelo WhatsApp real
+const SERVICOS=[['Corte masculino','40 min',45],['Barba completa','30 min',35],['Corte + barba','1h10',70],['Pezinho / acabamento','15 min',20],['Sobrancelha','15 min',20],['Pigmentação','50 min',60]];
+SERVICOS.forEach(([n,d,p])=>{$('servicos').insertAdjacentHTML('beforeend',`<tr><td>${n}</td><td>${d}</td><td class="right">${BRL(p)}</td></tr>`);
+ const o=document.createElement('option');o.value=n;o.textContent=`${n} — ${BRL(p)}`;$('servico').append(o)});
+[['✂️','#7c3aed','Degradê'],['🧔','#2563eb','Barba'],['💈','#059669','Ambiente'],['🪒','#d97706','Navalha']].forEach(([e,c,t])=>{
+ $('galeria').insertAdjacentHTML('beforeend',`<figure style="margin:0"><div class="thumb" style="background:linear-gradient(135deg,${c},#111827)" aria-hidden="true">${e}</div><figcaption class="hint">${t}</figcaption></figure>`)});
+$('agendar').onclick=()=>{if(!$('quando').value.trim()){$('erro').textContent='Informe o dia e horário desejados.';return}$('erro').textContent='';
+ const msg=`Olá! Quero agendar: ${$('servico').value}. Horário desejado: ${$('quando').value.trim()}.${$('nome').value.trim()?' Nome: '+$('nome').value.trim()+'.':''}`;
+ window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,'_blank')};
+
+</script></body></html>

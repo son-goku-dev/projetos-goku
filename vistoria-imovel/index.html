@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist de Vistoria de Imóvel — Projetos do Goku</title><meta name="description" content="Vistoria por cômodo com relatório imprimível para salvar em PDF."><style>:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:68ch}header a{color:#fde68a}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}h2{margin-top:0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;font-weight:650;margin-bottom:6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit;text-align:center}
+button.secondary{background:#eef2ff;color:#3730a3}button.green{background:var(--accent2)}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5;cursor:not-allowed}button:hover,.btn:hover{filter:brightness(1.08)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}.price{font-size:1.25rem;font-weight:850;color:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.right{text-align:right}.scroll{overflow-x:auto}
+.badge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}.thumb{height:120px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:850;margin-bottom:12px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 12px}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}.actions button,.actions .btn{flex:1}}
+@media print{body{background:#fff}header,.no-print{display:none!important}main{padding:0}.card{box-shadow:none;border:1px solid #ccc}}</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo"><header><p><a href="../">← Todos os projetos</a></p><h1>Checklist de Vistoria de Imóvel</h1><p>Vistoria por cômodo com relatório imprimível para salvar em PDF.</p></header>
+
+<section class="card no-print"><h2>Dados do imóvel</h2><div class="grid2">
+<div><label for="endereco">Endereço</label><input id="endereco"></div>
+<div><label for="tipo">Tipo de vistoria</label><select id="tipo"><option>Entrada</option><option>Saída</option><option>Conferência</option></select></div>
+<div><label for="responsavel">Responsável</label><input id="responsavel"></div>
+<div><label for="data">Data</label><input id="data" type="date"></div></div></section>
+<section class="card"><h2>Itens vistoriados</h2><div id="itens"></div>
+<div class="result" id="resumo" aria-live="polite"></div>
+<div class="actions no-print"><button id="imprimir">Imprimir / salvar PDF</button></div></section>
+<section class="card"><h2>Assinaturas</h2><div class="grid2"><p>Locador / imobiliária<br><br>___________________________</p><p>Locatário<br><br>___________________________</p></div></section>
+
+</main><script>
+const $=id=>document.getElementById(id);
+const BRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copiar(texto,el){try{await navigator.clipboard.writeText(texto);if(el)el.textContent='Copiado!';}catch(e){if(el)el.textContent='Selecione e copie manualmente.';}}
+
+const COMODOS={'Sala':['Pintura','Piso','Janelas','Tomadas e iluminação'],'Cozinha':['Pintura','Piso','Pia e torneira','Armários','Tomadas'],'Banheiro':['Piso e azulejo','Vaso sanitário','Chuveiro','Pia e espelho'],'Quartos':['Pintura','Piso','Janelas','Portas e fechaduras'],'Área externa':['Portão','Quintal','Torneiras','Iluminação']};
+$('data').value=new Date().toISOString().slice(0,10);
+$('itens').innerHTML=Object.entries(COMODOS).map(([comodo,itens])=>`<h3>${comodo}</h3><div class="scroll"><table><tr><th>Item</th><th>Estado</th><th>Observação</th></tr>${itens.map(item=>`<tr><td>${item}</td><td><select class="estado" aria-label="Estado de ${item} em ${comodo}"><option>Não vistoriado</option><option>Bom</option><option>Regular</option><option>Danificado</option><option>Inexistente</option></select></td><td><input class="obs" aria-label="Observação de ${item} em ${comodo}"></td></tr>`).join('')}</table></div>`).join('');
+function resumo(){const estados=[...document.querySelectorAll('.estado')].map(s=>s.value);
+ const conta=v=>estados.filter(e=>e===v).length;
+ $('resumo').innerHTML=`<p><strong>Resumo:</strong> ${conta('Bom')} bons · ${conta('Regular')} regulares · ${conta('Danificado')} danificados · ${conta('Inexistente')} inexistentes · ${conta('Não vistoriado')} não vistoriados.</p>`}
+document.querySelectorAll('.estado').forEach(s=>s.onchange=resumo);resumo();
+$('imprimir').onclick=()=>window.print();
+
+</script></body></html>

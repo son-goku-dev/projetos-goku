@@ -1,0 +1,61 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo de Loja com Pedido no WhatsApp — Projetos do Goku</title><meta name="description" content="Demonstração de catálogo editável no código, com carrinho e pedido formatado no WhatsApp."><style>:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:68ch}header a{color:#fde68a}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}h2{margin-top:0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;font-weight:650;margin-bottom:6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit;text-align:center}
+button.secondary{background:#eef2ff;color:#3730a3}button.green{background:var(--accent2)}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5;cursor:not-allowed}button:hover,.btn:hover{filter:brightness(1.08)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}.price{font-size:1.25rem;font-weight:850;color:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.right{text-align:right}.scroll{overflow-x:auto}
+.badge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}.thumb{height:120px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:850;margin-bottom:12px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 12px}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}.actions button,.actions .btn{flex:1}}
+@media print{body{background:#fff}header,.no-print{display:none!important}main{padding:0}.card{box-shadow:none;border:1px solid #ccc}}</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo"><header><p><a href="../">← Todos os projetos</a></p><h1>Catálogo de Loja com Pedido no WhatsApp</h1><p>Demonstração de catálogo editável no código, com carrinho e pedido formatado no WhatsApp.</p></header>
+
+<section class="card"><div class="grid2"><div><label for="busca">Buscar produto</label><input id="busca" type="search" placeholder="Ex.: camiseta"></div>
+<div><label for="cat">Categoria</label><select id="cat"><option value="">Todas</option></select></div></div>
+<p class="hint">Demonstração: edite o array <code>PRODUTOS</code> e o número <code>WHATSAPP_LOJA</code> no código para usar numa loja real.</p></section>
+<section class="grid" id="lista" aria-live="polite"></section>
+<section class="card"><h2>Seu pedido</h2><div id="carrinho"><p class="hint">Carrinho vazio.</p></div>
+<div class="grid2"><div><label for="nome">Seu nome</label><input id="nome" autocomplete="name"></div>
+<div><label for="obs">Observação (tamanho, cor, entrega...)</label><input id="obs"></div></div>
+<p class="error" id="erro" role="alert"></p><div class="actions"><button class="green" id="enviar">Enviar pedido no WhatsApp</button></div></section>
+
+</main><script>
+const $=id=>document.getElementById(id);
+const BRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copiar(texto,el){try{await navigator.clipboard.writeText(texto);if(el)el.textContent='Copiado!';}catch(e){if(el)el.textContent='Selecione e copie manualmente.';}}
+
+const WHATSAPP_LOJA='5511999999999'; // PLACEHOLDER: troque pelo WhatsApp real da loja
+const PRODUTOS=[
+{nome:'Camiseta básica',cat:'Roupas',preco:59.9,emoji:'👕',cor:'#7c3aed',desc:'Algodão, P ao GG'},
+{nome:'Calça jeans',cat:'Roupas',preco:149.9,emoji:'👖',cor:'#2563eb',desc:'Modelagem reta'},
+{nome:'Tênis casual',cat:'Calçados',preco:199.9,emoji:'👟',cor:'#059669',desc:'Solado macio, 34 ao 44'},
+{nome:'Boné aba curva',cat:'Acessórios',preco:49.9,emoji:'🧢',cor:'#d97706',desc:'Ajustável'},
+{nome:'Mochila urbana',cat:'Acessórios',preco:179.9,emoji:'🎒',cor:'#db2777',desc:'Bolso para notebook'},
+{nome:'Relógio digital',cat:'Acessórios',preco:129.9,emoji:'⌚',cor:'#0891b2',desc:'Resistente a respingos'}];
+const cart=new Map();
+[...new Set(PRODUTOS.map(p=>p.cat))].forEach(c=>{const o=document.createElement('option');o.textContent=c;$('cat').append(o)});
+function render(){const q=$('busca').value.toLowerCase(),c=$('cat').value;
+ const itens=PRODUTOS.map((p,i)=>({...p,i})).filter(p=>(!c||p.cat===c)&&p.nome.toLowerCase().includes(q));
+ $('lista').innerHTML=itens.length?itens.map(p=>`<article class="card"><div class="thumb" style="background:${p.cor}" aria-hidden="true">${p.emoji}</div><span class="badge">${esc(p.cat)}</span><h2>${esc(p.nome)}</h2><p>${esc(p.desc)}</p><p class="price">${BRL(p.preco)}</p><button data-add="${p.i}">Adicionar</button></article>`).join(''):'<p class="card">Nenhum produto encontrado.</p>';
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const i=+b.dataset.add;cart.set(i,(cart.get(i)||0)+1);renderCart()});}
+function total(){let t=0;cart.forEach((q,i)=>t+=PRODUTOS[i].preco*q);return t}
+function renderCart(){if(!cart.size){$('carrinho').innerHTML='<p class="hint">Carrinho vazio.</p>';return}
+ let h='<div class="scroll"><table><tr><th>Produto</th><th>Qtd.</th><th class="right">Subtotal</th></tr>';
+ cart.forEach((q,i)=>{h+=`<tr><td>${esc(PRODUTOS[i].nome)}</td><td><span class="qty"><button class="secondary" data-menos="${i}" aria-label="Diminuir">−</button>${q}<button class="secondary" data-mais="${i}" aria-label="Aumentar">+</button></span></td><td class="right">${BRL(PRODUTOS[i].preco*q)}</td></tr>`});
+ h+=`<tr><th>Total</th><th></th><th class="right">${BRL(total())}</th></tr></table></div>`;$('carrinho').innerHTML=h;
+ document.querySelectorAll('[data-mais]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mais;cart.set(i,cart.get(i)+1);renderCart()});
+ document.querySelectorAll('[data-menos]').forEach(b=>b.onclick=()=>{const i=+b.dataset.menos,q=cart.get(i)-1;q<=0?cart.delete(i):cart.set(i,q);renderCart()});}
+$('busca').oninput=render;$('cat').onchange=render;render();renderCart();
+$('enviar').onclick=()=>{if(!cart.size){$('erro').textContent='Adicione pelo menos um produto.';return}$('erro').textContent='';
+ let msg='Olá! Quero fazer um pedido:\n';cart.forEach((q,i)=>msg+=`• ${q}x ${PRODUTOS[i].nome} — ${BRL(PRODUTOS[i].preco*q)}\n`);
+ msg+=`Total: ${BRL(total())}`;if($('nome').value.trim())msg+=`\nNome: ${$('nome').value.trim()}`;if($('obs').value.trim())msg+=`\nObs.: ${$('obs').value.trim()}`;
+ window.open(`https://wa.me/${WHATSAPP_LOJA}?text=${encodeURIComponent(msg)}`,'_blank')};
+
+</script></body></html>

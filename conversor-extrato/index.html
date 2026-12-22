@@ -1,0 +1,71 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversor de Extrato para Planilha — Projetos do Goku</title><meta name="description" content="Importe CSV ou OFX, categorize por regras e exporte uma planilha limpa. Tudo no navegador."><style>:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#5b6474;--accent:#6d28d9;--accent2:#059669;--line:#e2e8f0;--err:#b91c1c;--ok:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#312e81 55%,#0f766e);color:var(--ink);min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:28px 16px 48px}header{color:#fff;margin:12px 0 20px}header p{color:#dbeafe;max-width:68ch}header a{color:#fde68a}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.2em 0}h2{margin-top:0}.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.28);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;font-weight:650;margin-bottom:6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}button,.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;text-decoration:none;font:inherit;text-align:center}
+button.secondary{background:#eef2ff;color:#3730a3}button.green{background:var(--accent2)}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5;cursor:not-allowed}button:hover,.btn:hover{filter:brightness(1.08)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:18px}.result:empty{display:none}
+.error{color:var(--err);font-weight:650}.hint{color:var(--muted);font-size:.92rem}.big{font-size:1.8rem;font-weight:850;color:var(--ok)}.price{font-size:1.25rem;font-weight:850;color:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.right{text-align:right}.scroll{overflow-x:auto}
+.badge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}.thumb{height:120px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:850;margin-bottom:12px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 12px}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:5}
+@media(max-width:560px){.card{padding:16px}.actions button,.actions .btn{flex:1}}
+@media print{body{background:#fff}header,.no-print{display:none!important}main{padding:0}.card{box-shadow:none;border:1px solid #ccc}}</style></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><main id="conteudo"><header><p><a href="../">← Todos os projetos</a></p><h1>Conversor de Extrato para Planilha</h1><p>Importe CSV ou OFX, categorize por regras e exporte uma planilha limpa. Tudo no navegador.</p></header>
+
+<section class="card"><h2>1. Importe o extrato</h2>
+<div class="actions"><label class="btn" for="arquivo" style="margin:0">Escolher arquivo CSV/OFX</label><input id="arquivo" type="file" accept=".csv,.ofx,.txt" hidden>
+<button class="secondary" id="exemploCsv">Usar CSV de exemplo</button><button class="secondary" id="exemploOfx">Usar OFX de exemplo</button></div>
+<p class="hint">Nenhum arquivo é enviado para servidor: a leitura acontece só neste navegador.</p>
+<p class="error" id="erro" role="alert"></p></section>
+<section class="card"><h2>2. Regras de categorização</h2><label for="regras">Uma por linha, no formato palavra-chave=Categoria</label>
+<textarea id="regras">pix recebido=Receita
+salario=Receita
+mercado=Alimentação
+posto=Transporte
+energia=Moradia
+aluguel=Moradia</textarea>
+<div class="actions"><button class="secondary" id="recategorizar">Recategorizar</button></div></section>
+<section class="card"><h2>3. Lançamentos</h2><div id="tabela"><p class="hint">Importe um arquivo ou use um exemplo.</p></div>
+<div class="result" id="resumo" aria-live="polite"></div>
+<div class="actions"><button id="exportar" disabled>Exportar CSV limpo</button></div></section>
+
+</main><script>
+const $=id=>document.getElementById(id);
+const BRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copiar(texto,el){try{await navigator.clipboard.writeText(texto);if(el)el.textContent='Copiado!';}catch(e){if(el)el.textContent='Selecione e copie manualmente.';}}
+
+let lancamentos=[];
+function parseValor(s){s=String(s).trim().replace(/R\$/g,'').replace(/\s/g,'');
+ if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');
+ else if(s.includes(','))s=s.replace(',','.');
+ return parseFloat(s)}
+function parseCSV(texto){const linhas=texto.trim().split(/\r?\n/).filter(Boolean);if(linhas.length<2)return[];
+ const sep=linhas[0].includes(';')?';':',';
+ const cab=linhas[0].split(sep).map(c=>c.trim().toLowerCase());
+ const iData=cab.findIndex(c=>/data|date/.test(c)),iDesc=cab.findIndex(c=>/desc|hist|memo|nome/.test(c)),iVal=cab.findIndex(c=>/valor|amount|montante/.test(c));
+ return linhas.slice(1).map(l=>{const c=l.split(sep);return{data:(c[iData<0?0:iData]||'').trim(),descricao:(c[iDesc<0?1:iDesc]||'').trim(),valor:parseValor(c[iVal<0?2:iVal]||'0')}}).filter(x=>x.descricao&&isFinite(x.valor))}
+function parseOFX(texto){const blocos=texto.match(/<STMTTRN>[\s\S]*?<\/STMTTRN>/gi)||[];
+ return blocos.map(b=>{const pegar=t=>{const m=b.match(new RegExp('<'+t+'>([^<\r\n]+)','i'));return m?m[1].trim():''};
+  const d=pegar('DTPOSTED');return{data:d.length>=8?`${d.slice(6,8)}/${d.slice(4,6)}/${d.slice(0,4)}`:d,descricao:pegar('MEMO')||pegar('NAME'),valor:parseValor(pegar('TRNAMT'))}}).filter(x=>x.descricao&&isFinite(x.valor))}
+function regras(){return $('regras').value.split(/\n/).map(l=>l.split('=')).filter(p=>p.length===2).map(([k,c])=>[k.trim().toLowerCase(),c.trim()])}
+function categorizar(){const r=regras();lancamentos.forEach(l=>{const achou=r.find(([k])=>l.descricao.toLowerCase().includes(k));l.categoria=achou?achou[1]:(l.valor>=0?'Outras receitas':'Outras despesas')})}
+function render(){categorizar();
+ $('tabela').innerHTML=lancamentos.length?'<div class="scroll"><table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="right">Valor</th></tr>'+lancamentos.map(l=>`<tr><td>${esc(l.data)}</td><td>${esc(l.descricao)}</td><td>${esc(l.categoria)}</td><td class="right">${BRL(l.valor)}</td></tr>`).join('')+'</table></div>':'<p class="hint">Nenhum lançamento reconhecido.</p>';
+ const entradas=lancamentos.filter(l=>l.valor>0).reduce((s,l)=>s+l.valor,0),saidas=lancamentos.filter(l=>l.valor<0).reduce((s,l)=>s+l.valor,0);
+ $('resumo').innerHTML=lancamentos.length?`<p>${lancamentos.length} lançamentos · Entradas <strong>${BRL(entradas)}</strong> · Saídas <strong>${BRL(saidas)}</strong> · Saldo do período <strong>${BRL(entradas+saidas)}</strong></p>`:'';
+ $('exportar').disabled=!lancamentos.length}
+async function lerArquivo(f){const texto=await f.text();lancamentos=/<OFX|<STMTTRN/i.test(texto)?parseOFX(texto):parseCSV(texto);
+ $('erro').textContent=lancamentos.length?'':'Não reconheci lançamentos nesse arquivo. Confira o formato.';render()}
+$('arquivo').onchange=e=>{if(e.target.files[0])lerArquivo(e.target.files[0])};
+$('exemploCsv').onclick=()=>{lancamentos=parseCSV('data;descricao;valor\n02/12/2026;SALARIO EMPRESA;3500,00\n03/12/2026;MERCADO BOM PRECO;-412,35\n04/12/2026;POSTO SHELL;-180,00\n05/12/2026;PIX RECEBIDO CLIENTE;600,00\n06/12/2026;ENERGIA ELETRICA;-145,80');$('erro').textContent='';render()};
+$('exemploOfx').onclick=()=>{lancamentos=parseOFX('<OFX><STMTTRN><DTPOSTED>20261202< TRNAMT>3500.00<MEMO>SALARIO EMPRESA</STMTTRN><STMTTRN><DTPOSTED>20261203<TRNAMT>-412.35<MEMO>MERCADO BOM PRECO</STMTTRN></OFX>'.replace('< TRNAMT>','<TRNAMT>'));$('erro').textContent='';render()};
+$('recategorizar').onclick=render;
+$('exportar').onclick=()=>{const csv='data;descricao;categoria;valor\n'+lancamentos.map(l=>[l.data,'"'+l.descricao.replace(/"/g,'""')+'"',l.categoria,l.valor.toFixed(2).replace('.',',')].join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='extrato-categorizado.csv';a.click();URL.revokeObjectURL(a.href)};
+
+</script></body></html>
